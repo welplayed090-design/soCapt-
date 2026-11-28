@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmony Player</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+:root {
+  --blue: #48a9ff;
+  --cyan: #69e5ff;
+  --muted: #8295b5;
+}
+body {
+  min-height: 100vh;
+  padding: 25px 16px 40px;
+  background:
+    radial-gradient(circle at 15% 10%, #12376a, transparent 38%),
+    radial-gradient(circle at 90% 85%, #18245d, transparent 35%),
+    #050b18;
+  color: white;
+  font-family: 'Space Mono', monospace;
+}
+.container {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0px;
+}
+.logo span {
+  color: var(--cyan);
+}
+.status {
+  color: #8da8c9;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #4de6ae;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.heading {
+  margin-bottom: 18px;
+}
+.heading small {
+  color: var(--cyan);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.heading h1 {
+  font-size: 25px;
+  margin-top: 8px;
+}
+.player {
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(16,31,57,.78);
+  border: 1px solid rgba(100,170,255,.2);
+  box-shadow: 0 15px 50px rgba(0,0,0,.3);
+  backdrop-filter: blur(15px);
+}
+.cover {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #101d46;
+  border: 1px solid rgba(110,190,255,.2);
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.song-info {
+  text-align: center;
+  margin: 22px 0 12px;
+}
+.song-info h2 {
+  font-size: 20px;
+}
+.song-info p {
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 7px;
+}
+.visualizer {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.bar {
+  width: 4px;
+  height: 7px;
+  border-radius: 5px;
+  background: linear-gradient(to top, #3979ff, #65eaff);
+}
+.visualizer.playing .bar {
+  animation: equalize .7s ease-in-out infinite alternate;
+}
+.visualizer.playing .bar:nth-child(2n) {
+  animation-delay: .2s;
+}
+.visualizer.playing .bar:nth-child(3n) {
+  animation-delay: .4s;
+}
+@keyframes equalize {
+  from { height: 6px; }
+  to { height: 35px; }
+}
+.time {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 9px;
+  margin: 12px 0 7px;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  margin: 22px 0;
+}
+.controls button {
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+.controls .play {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  color: #061326;
+  background: linear-gradient(135deg,#348cff,#65dfff);
+  box-shadow: 0 0 25px rgba(72,169,255,.35);
+}
+.volume-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+.volume-area input {
+  width: 65%;
+}
+.lyrics-box {
+  margin-top: 24px;
+  padding: 20px 16px;
+  background: rgba(5,15,34,.8);
+  border: 1px solid rgba(105,229,255,.18);
+  border-radius: 16px;
+}
+.lyrics-header {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(105,229,255,.12);
+  color: var(--cyan);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.lyrics-header small {
+  color: #55dca7;
+  font-size: 14px;
+  letter-spacing: 0px;
+}
+.lyrics-content {
+  min-height: 210px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 22px 3px;
+  text-align: center;
+  scroll-behavior: smooth;
+}
+.lyric-line {
+  color: #7186a8;
+  font-size: 20px;
+  line-height: 2;
+  white-space: pre-line;
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity .5s ease,
+    transform .6s cubic-bezier(.22, 1, .36, 1),
+    filter .5s ease,
+    color .5s ease,
+    text-shadow .5s ease;
+}
+.lyric-line.active {
+  color: white;
+  text-shadow: 0 0 15px var(--blue);
+} 
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #536b8c;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo">soCapt<span>.</span></div>
+  <div class="status">MUSIC SYSTEM</div>
+</header>
+<div class="heading">
+  <small>|Dari Playlist</small>
+  <h1>|Taylor Swift</h1>
+</div>
+<main class="player">
+  <div class="cover">
+    <img src="guilty as sin.jpg" alt="Album cover">
+  </div>
+  <div class="song-info">
+    <h2>Guilty As Sin?</h2>
+    <p>Taylor Swift</p>
+  </div>
+  <div class="visualizer" id="visualizer">
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+  </div>
+  <div class="time">
+    <span id="currentTime">0:00</span>
+    <span id="duration">0:00</span>
+  </div>
+  <input type="range" id="progress" min="0" max="100" value="0">
+  <div class="controls">
+    <button id="restart">↺</button>
+    <button class="play" id="playBtn">▶</button>
+    <button id="muteBtn">♪</button>
+  </div>
+  <div class="volume-area">
+    <span>VOLUME</span>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8">
+  </div>
+  <div class="lyrics-box">
+    <div class="lyrics-header">
+      <span>LYRICS</span>
+      <small>● soCapt</small>
+    </div>
+    <div class="lyrics-content" id="lyricsContent">
+      <p class="lyric-line active">Press play to begin...</p> 
+    </div>
+  </div>
+</main>
+<footer>MADE WITH MUSIC & FEELINGS</footer>
+<audio id="audio" preload="metadata">
+  <source src="guilty as sin.mp3" type="audio/mpeg">
+</audio>
+</div>
+<script>
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("playBtn");
+const progress = document.getElementById("progress");
+const currentTime = document.getElementById("currentTime");
+const duration = document.getElementById("duration");
+const visualizer = document.getElementById("visualizer");
+const volume = document.getElementById("volume");
+const muteBtn = document.getElementById("muteBtn");
+const lyricsContent = document.getElementById("lyricsContent");
+// ==================================
+// LYRICS TIMING
+// Ubah start dan end sesuai audio.
+// Waktu dihitung dalam detik.
+// ==================================
+const lyrics = [
+  { start: 0,  end: 2,  text: "What if he's written 'MINE'" },
+  { start: 2,  end: 9,  text: "on my upper thigh only in My Mind?" },
+  { start: 9.49,  end: 13.50, text: "One slip and fallin' back into the hedge maze" },
+  { start: 13.66
+  , end: 21.30, text: "Oh, what a way to die\nI keep recalling" },
+  { start: 21.32, end: 27, text: "things we never did\n Messy top-lip kiss, how" },
+  { start: 27, end: 33, text: "I long for our trysts Without ever touchin' his skin" },
+  { start: 33.10, end: 38.40, text: "How can I be Guilty As Sin?" },
+  { start: 39.40, end: 43.90, text: "He sent me Downtown Lights"
+ },
+  { start: 44, end: 47.80, text: "I hadn't heard it in a while" },
+  { start: 54.77, end: 57, text: "Am I allowed to cry?" }
+];
+  
+let lastLyricIndex = -1;
+let lyricAnimationToken = 0;
+function updateLyrics() {
+  const now = audio.currentTime;
+  const index = lyrics.findIndex(line =>
+    now >= line.start && now < line.end
+  );
+  if (index === lastLyricIndex) return;
+  lastLyricIndex = index;
+  const token = ++lyricAnimationToken;
+  const oldLyric = lyricsContent.querySelector(".lyric-line");
+  function showNewLyric() {
+    if (token !== lyricAnimationToken) return;
+    lyricsContent.innerHTML = "";
+    if (index === -1) return;
+    const lyric = document.createElement("p");
+    lyric.className = "lyric-line active";
+    lyric.textContent = lyrics[index].text;
+    lyric.style.opacity = "0";
+    lyric.style.transform = "translateY(14px)";
+    lyric.style.filter = "blur(5px)";
+    lyricsContent.appendChild(lyric);
+    requestAnimationFrame(() => {
+      if (token !== lyricAnimationToken) return;
+
+      lyric.style.opacity = "1";
+      lyric.style.transform = "translateY(0)";
+      lyric.style.filter = "blur(0)";
+    });
+  }
+  if (oldLyric) {
+    oldLyric.style.opacity = "0";
+    oldLyric.style.transform = "translateY(-10px)";
+    oldLyric.style.filter = "blur(5px)";
+    setTimeout(showNewLyric, 300);
+  } else {
+    showNewLyric();
+  }
+}
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+  const min = Math.floor(seconds / 60);
+  const sec = Math.floor(seconds % 60);
+  return min + ":" + String(sec).padStart(2, "0");
+}
+// PLAY / PAUSE
+playBtn.addEventListener("click", async () => {
+  if (audio.paused) {
+    try {
+      await audio.play();
+    } catch (e) {
+      alert("Audio tidak ditemukan. Periksa nama file MP3.");
+    }
+  } else {
+    audio.pause();
+  }
+});
+// STATUS PLAY
+audio.addEventListener("play", () => {
+  playBtn.textContent = "Ⅱ";
+  visualizer.classList.add("playing");
+});
+// STATUS PAUSE
+audio.addEventListener("pause", () => {
+  playBtn.textContent = "▶";
+  visualizer.classList.remove("playing");
+});
+// DURASI AUDIO
+audio.addEventListener("loadedmetadata", () => {
+  duration.textContent = formatTime(audio.duration);
+});
+// UPDATE WAKTU, PROGRESS, DAN LIRIK
+audio.addEventListener("timeupdate", () => {
+  currentTime.textContent = formatTime(audio.currentTime);
+
+  if (audio.duration > 0) {
+    progress.value = audio.currentTime / audio.duration * 100;
+  }
+  updateLyrics();
+});
+// SEEK / GESER PROGRESS BAR
+progress.addEventListener("input", () => {
+  if (audio.duration > 0) {
+    audio.currentTime = progress.value / 100 * audio.duration;
+    updateLyrics();
+  }
+});
+// VOLUME
+volume.addEventListener("input", () => {
+  audio.volume = Number(volume.value);
+  audio.muted = false;
+  muteBtn.textContent = "♪";
+});
+// MUTE
+muteBtn.addEventListener("click", () => {
+  audio.muted = !audio.muted;
+  muteBtn.textContent = audio.muted ? "×" : "♪";
+});
+// RESTART
+document.getElementById("restart").addEventListener("click", () => {
+  audio.currentTime = 0;
+  updateLyrics();
+  audio.play().catch(() => {
+    alert("Audio tidak dapat diputar.");
+  });
+});
+// AUDIO SELESAI
+audio.addEventListener("ended", () => {
+  playBtn.textContent = "▶";
+  visualizer.classList.remove("playing");
+  lastLyricIndex = -1;
+  lyricsContent.innerHTML = "";
+});
+audio.volume = 0.8;
+</script>
+</body>
+</html>
